@@ -9,7 +9,7 @@ const Groq = require("groq-sdk");
 require("dotenv").config();
 
 const app = express();
-const PORT = 5000;
+const PORT = process.env.PORT || 5000;
 
 // MODELS
 const User = require("./models/User");
@@ -324,7 +324,6 @@ Do not guarantee profits or business success.
                 });
             }
 
-            // AUTOMATICALLY SAVE HISTORY
             await saveAIHistory(
                 req.userId,
                 "business-advisor",
@@ -486,7 +485,6 @@ Do not include Markdown code fences.
                 });
             }
 
-            // AUTOMATICALLY SAVE POSTER HISTORY
             await saveAIHistory(
                 req.userId,
                 "poster-generator",
@@ -618,7 +616,7 @@ if (
     !process.env.GROQ_API_KEY
 ) {
     console.error(
-        "Missing MONGO_URI, JWT_SECRET or GROQ_API_KEY in .env"
+        "Missing MONGO_URI, JWT_SECRET or GROQ_API_KEY in environment variables."
     );
     process.exit(1);
 }
@@ -628,10 +626,9 @@ mongoose.connect(process.env.MONGO_URI)
     .then(() => {
         console.log("MongoDB Connected Successfully!");
 
-        app.listen(PORT, "127.0.0.1", () => {
-            console.log(
-                `BizGrow Backend running on http://127.0.0.1:${PORT}`
-            );
+        // IMPORTANT: Render requires 0.0.0.0 and process.env.PORT
+        app.listen(PORT, "0.0.0.0", () => {
+            console.log(`BizGrow Backend running on port ${PORT}`);
         });
     })
     .catch(error => {
@@ -639,4 +636,5 @@ mongoose.connect(process.env.MONGO_URI)
             "MongoDB Connection Error:",
             error.message
         );
+        process.exit(1);
     });
