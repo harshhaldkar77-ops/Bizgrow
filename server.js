@@ -20,14 +20,24 @@ const groq = new Groq({
     apiKey: process.env.GROQ_API_KEY
 });
 
-// CORS
+// CORS CONFIGURATION
+const allowedOrigins = [
+    "http://127.0.0.1:5500",
+    "http://localhost:5500",
+    "https://bizgrow-vj9e.netlify.app"
+];
+
 app.use(cors({
-    origin: [
-        "http://127.0.0.1:5500",
-        "http://localhost:5500"
-    ],
+    origin: function (origin, callback) {
+        if (!origin || allowedOrigins.includes(origin)) {
+            return callback(null, true);
+        }
+
+        return callback(new Error("Not allowed by CORS"));
+    },
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"]
+    allowedHeaders: ["Content-Type", "Authorization"],
+    optionsSuccessStatus: 204
 }));
 
 app.use(express.json({ limit: "1mb" }));
@@ -626,7 +636,6 @@ mongoose.connect(process.env.MONGO_URI)
     .then(() => {
         console.log("MongoDB Connected Successfully!");
 
-        // IMPORTANT: Render requires 0.0.0.0 and process.env.PORT
         app.listen(PORT, "0.0.0.0", () => {
             console.log(`BizGrow Backend running on port ${PORT}`);
         });
