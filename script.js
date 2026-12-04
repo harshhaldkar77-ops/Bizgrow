@@ -1,5 +1,5 @@
 
-const API_URL = "http://127.0.0.1:5000";
+const API_URL = "https://bizgrow-4.onrender.com";
 
 // BIZGROW APPLICATION
 document.addEventListener("DOMContentLoaded", () => {
